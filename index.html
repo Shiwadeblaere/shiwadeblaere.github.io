@@ -2,185 +2,1029 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10100f">
-  <meta name="description" content="A collection of moments from Shiwa — motorcycles, rides and everyday life.">
-  <title>Shiwa. — Photo journal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Shiwa — a motorcycle journey in photos.">
+  <title>Shiwa. — The Journey</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: dark; --bg:#10100f; --text:#f2f0eb; --muted:#aaa69d; --line:rgba(255,255,255,.13); --accent:#d9c8a5; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:"DM Sans",sans-serif; }
-    a { color:inherit; }
-    .wrap { width:min(1440px, calc(100% - 64px)); margin:auto; }
-    header { height:74px; display:flex; align-items:center; justify-content:flex-end; border-bottom:1px solid var(--line); }
-    .ig-link { text-decoration:none; color:#c9c5bc; font-size:13px; letter-spacing:.02em; transition:color .2s; }
-    .ig-link:hover { color:white; }
-    .hero { min-height:390px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:76px 20px 82px; }
-    h1 { margin:0; font-family:Manrope,sans-serif; font-size:clamp(64px,10vw,104px); line-height:1; letter-spacing:-.085em; font-weight:800; }
-    h1 span { color:var(--accent); }
-    .handle { margin:16px 0 28px; color:var(--muted); font-size:15px; }
-    .follow { display:inline-flex; align-items:center; gap:11px; padding:15px 22px; border-radius:3px; background:var(--accent); color:#151411; text-decoration:none; font-size:12px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; transition:transform .2s, background .2s; }
-    .follow:hover { transform:translateY(-2px); background:#eadbc0; }
-    .follow svg { width:17px; height:17px; }
-    .gallery { padding:10px 0 72px; }
-    .grid { columns:3 280px; column-gap:14px; }
-    .photo { display:block; position:relative; width:100%; padding:0; margin:0 0 14px; border:0; background:#1b1b19; cursor:zoom-in; overflow:hidden; break-inside:avoid; text-align:left; }
-    .photo img { display:block; width:100%; height:auto; transition:transform .55s cubic-bezier(.2,.7,.2,1), opacity .3s; }
-    .photo:hover img { transform:scale(1.035); opacity:.82; }
-    .photo-caption { position:absolute; left:0; right:0; bottom:0; padding:34px 16px 15px; color:#fff; font-size:13px; opacity:0; background:linear-gradient(transparent,rgba(0,0,0,.7)); transition:opacity .25s; }
-    .photo:hover .photo-caption, .photo:focus-visible .photo-caption { opacity:1; }
-    footer { border-top:1px solid var(--line); padding:24px 0 34px; color:#77736b; font-size:12px; display:flex; justify-content:space-between; gap:16px; }
-    footer a { text-decoration:none; color:#b8b2a7; }
-    .lightbox { position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; padding:30px; background:rgba(0,0,0,.93); }
-    .lightbox.open { display:flex; }
-    .lightbox img { max-width:min(94vw,1500px); max-height:88vh; object-fit:contain; }
-    .close { position:absolute; top:20px; right:25px; border:0; background:transparent; color:white; font-size:34px; cursor:pointer; line-height:1; }
-    @media (max-width:700px) {
-      .wrap { width:calc(100% - 32px); }
-      header { height:62px; }
-      .hero { min-height:330px; padding:68px 8px 64px; }
-      .gallery { padding-bottom:48px; }
-      .grid { columns:2 140px; column-gap:8px; }
-      .photo { margin-bottom:8px; }
-      .photo-caption { display:none; }
-      footer { font-size:11px; }
+    :root { color-scheme:dark; --bg:#000; --text:#f4f6f4; --muted:#9fb0a4; --accent:#7ae228; --blue:#2f6fd6; }
+    * { box-sizing:border-box; margin:0; }
+    body { background:var(--bg); color:var(--text); font-family:"Manrope",sans-serif; }
+
+    /* ---- the feed: photos flow freely, text floats over them ---- */
+    body { overflow:hidden; }
+    html, body { height:100%; }
+    .feed { height:100dvh; overflow-y:scroll; scroll-snap-type:y proximity; scroll-padding-top:50dvh; scroll-padding-bottom:50dvh; scrollbar-width:none; }
+    .feed::-webkit-scrollbar { display:none; }
+    /* every photo slide centers in the middle of the screen */
+    .slide { position:relative; overflow:hidden; scroll-snap-align:center; scroll-snap-stop:always; }
+    /* intro/outro sit flush */
+    .intro, .outro { scroll-snap-align:start; scroll-snap-stop:normal; }
+    /* image fills the screen width; the whole photo is always visible */
+    .slide img { display:block; width:100%; height:auto; position:relative; z-index:1; }
+    /* vertical photos that don't fit: shown fully (contain), never cropped.
+       the sides are filled with a soft blurred echo of the same photo */
+    .slide.tall::before { content:""; position:absolute; inset:0; z-index:0;
+      background-image:var(--bg-img);
+      background-size:cover; background-position:center;
+      filter:blur(30px) brightness(.45) saturate(1.15); }
+    .slide.tall img { height:100dvh; width:100%; object-fit:contain; }
+    /* ---- "on top" effect ----
+       the focused slide stays completely untouched (no gradient on it at all)
+       and is lifted above the stack; every OTHER slide gets a shadow gradient
+       that falls AWAY from the focused image — dark at the edge facing the
+       main photo, fading out toward the far edge */
+    .slide::after { content:""; position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .35s ease;
+      background:var(--shade, linear-gradient(transparent, transparent)); }
+    /* gradient direction is set per-slide by JS depending on where the
+       focused photo is relative to this one */
+    .slide.dim::after { opacity:1; }
+    .slide.dim { filter:brightness(.5) blur(2.5px); }
+    /* hovering a dimmed photo brings it to FULL brightness (no filter at
+       all) so you can actually see what you're pointing at — the shadow
+       overlay is switched off entirely on hover too, so nothing dims it.
+       The focus class is re-applied by onSlide() on the next scroll frame,
+       so the stack look returns when the mouse leaves */
+    .slide.dim:hover { filter:none; }
+    .slide.dim:hover::after { opacity:0; }
+    .slide.focus { z-index:2; }
+    .slide { transition:filter .35s ease; }
+
+    /* ---- overview: grid of all photos, opens over the feed ---- */
+    .home-btn { position:fixed; z-index:6; top:calc(14px + env(safe-area-inset-top)); left:16px;
+      border:0; background:rgba(0,0,0,.4); backdrop-filter:blur(6px); color:var(--text);
+      width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; transition:background .2s, opacity .3s; }
+    .home-btn:hover { background:rgba(255,255,255,.18); }
+    .home-btn.hidden { opacity:0; pointer-events:none; }
+    .overview { position:fixed; inset:0; z-index:15; display:none;
+      /* solid, near-black backdrop so the white/grey text is always readable */
+      background:rgba(6,6,5,.985);
+      backdrop-filter:blur(8px); }
+    .overview.open { display:block; }
+    .overview-inner { max-width:1200px; margin:auto; min-height:100%;
+      padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      overflow-y:auto; }
+    .overview h2 { font-size:20px; font-weight:800; letter-spacing:-.03em; margin:0 4px 16px;
+      text-shadow:0 1px 8px rgba(0,0,0,.6); }
+    .overview h2 span { color:var(--accent); }
+    .thumb-grid { columns:2; column-gap:8px; }
+    @media (min-width:760px) { .thumb-grid { columns:3; } }
+    @media (min-width:1100px) { .thumb-grid { columns:4; } }
+    .thumb { display:block; width:100%; padding:0; margin:0 0 8px; border:0; border-radius:8px; overflow:hidden;
+      background:#181816; cursor:pointer; break-inside:avoid; position:relative; }
+    .thumb img { display:block; width:100%; height:auto; transition:transform .3s, opacity .3s, filter .3s;
+      filter:brightness(.22) saturate(.45); }
+    .thumb:hover img { transform:scale(1.04); filter:brightness(.7) saturate(.9); }
+    .thumb.current::after { content:""; position:absolute; inset:0; border:2px solid var(--accent); border-radius:8px; pointer-events:none; }
+    .overview .close-overview { position:sticky; top:0; float:right; border:0; background:rgba(255,255,255,.1); color:#fff;
+      width:40px; height:40px; border-radius:50%; font-size:22px; line-height:1; cursor:pointer; }
+
+    /* ---- intro screen: masonry grid behind the title text. Images keep
+       their original aspect ratio; the whole grid is scaled up if needed so
+       it always covers the screen (edges may be cut off). ---- */
+    .intro { position:relative; }
+    .intro-bg { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .intro-grid { columns:2; column-gap:6px; padding:6px; transform-origin:top left; }
+    @media (min-width:760px) { .intro-grid { columns:3; } }
+    @media (min-width:1100px) { .intro-grid { columns:4; } }
+    @media (min-width:1500px) { .intro-grid { columns:5; } }
+    @media (min-width:1900px) { .intro-grid { columns:6; } }
+    .intro-grid img { display:block; width:100%; height:auto; margin:0 0 6px; border-radius:6px; break-inside:avoid;
+      filter:saturate(.9) brightness(.75); cursor:pointer; pointer-events:auto; transition:transform .25s, filter .25s; }
+    /* on hover the photo rises ABOVE its neighbors AND above the dark veil
+       (z-index 4) at full brightness — a transformed element still paints in
+       DOM order otherwise, so later images could cover the enlarged one */
+    .intro-grid img { position:relative; }
+    .intro-grid img:hover { transform:scale(1.07); filter:saturate(1) brightness(1); z-index:4; }
+    /* dark veil over the scene + grid so the text reads clearly */
+    .intro-bg::after { content:""; position:absolute; inset:0; z-index:2;
+      background:radial-gradient(ellipse 62% 48% at 50% 44%, rgba(0,0,0,.4) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,.08) 100%); }
+    /* soft vignette around the edges for a calmer look */
+    .intro-bg::before { content:""; position:absolute; inset:0; z-index:3;
+      box-shadow:inset 0 0 100px 20px rgba(0,0,0,.5); }
+    /* night-race backdrop: pure black sky fading into a lime glow at the
+       ground, with a glowing road line and scrolling speed dashes */
+    .synth { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    /* sky fade: pure black at the very top, easing into the glow */
+    .synth::before { content:""; position:absolute; inset:0; z-index:5;
+      background:linear-gradient(to bottom, #000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.4) 55%, transparent 75%); }
+    .synth-glow { position:absolute; inset:0;
+      background:radial-gradient(ellipse 85% 60% at 50% 100%, rgba(122,226,40,.22), rgba(47,111,214,.12) 50%, transparent 78%); }
+    /* speed streaks: vertical light trails in the livery's three colors
+       (lime, white, Kawasaki blue) racing UPWARD past the viewer — the
+       sense of flying down the road */
+    .synth-streaks { position:absolute; inset:0; overflow:hidden; }
+    .synth-streaks i { position:absolute; top:0; bottom:0; width:2px; border-radius:2px;
+      background:linear-gradient(to bottom, transparent, var(--c, rgba(122,226,40,.5)) 45%, transparent);
+      filter:blur(.5px); opacity:0;
+      animation:streakUp linear infinite; animation-duration:var(--t, 1.6s); animation-delay:var(--d, 0s); }
+    @keyframes streakUp {
+      0%   { transform:translateY(105vh); opacity:0; }
+      12%  { opacity:var(--o, .5); }
+      80%  { opacity:var(--o, .5); }
+      100% { transform:translateY(-45vh); opacity:0; }
     }
-    @media (max-width:380px) { .grid { columns:1; } }
-    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+
+    /* captions hidden for now (the .meta blocks and their data stay in the
+       markup — flip this back to show them again) */
+    .meta { display:none; }
+    .meta { position:absolute; z-index:2; left:0; right:0; bottom:0; padding:40px 22px calc(24px + env(safe-area-inset-bottom)); }
+    .title { font-size:clamp(26px,7vw,34px); font-weight:800; letter-spacing:-.02em; line-height:1.05; }
+    .sub { color:var(--muted); font-size:14px; margin-top:4px; }
+
+    /* ---- intro ---- */
+    .intro { min-height:100dvh; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .intro::after { background:radial-gradient(circle at 50% 35%, rgba(122,226,40,.10), transparent 60%); }
+    .intro .inner { position:relative; z-index:2; padding:20px; }
+    /* a soft dark pool behind the TITLE + subtext — hugs the text closely
+       and fades out with no visible edge */
+    .intro h1 { position:relative; }
+    .intro h1::before { content:""; position:absolute; z-index:-1;
+      inset:-16px -36px -78px; border-radius:45%;
+      background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.22) 78%, transparent 100%);
+      filter:blur(14px); }
+    .intro h1 { font-size:clamp(56px,17vw,90px); font-weight:800; letter-spacing:-.07em; line-height:1;
+      /* big dark layered shadow so the word stays readable over the now
+         brighter photo grid */
+      text-shadow:0 3px 12px rgba(0,0,0,1), 0 10px 40px rgba(0,0,0,1), 0 20px 90px rgba(0,0,0,1), 0 32px 140px rgba(0,0,0,.95); cursor:default; }
+    .intro h1 .word { display:inline-block; white-space:nowrap; color:#fff; }
+    /* intro load-in: the WHOLE word races in from the left like it's
+       speeding past — heavily skewed with motion blur — then the skew
+       brakes away and the letters straighten as the word settles */
+    .intro h1 .word.race { animation:wordRace 1.05s cubic-bezier(.2,.7,.25,1) both; animation-delay:.15s; }
+    @keyframes wordRace {
+      0%   { opacity:0; transform:translateX(-75vw) skewX(-30deg); filter:blur(12px); }
+      55%  { opacity:1; transform:translateX(1.6vw) skewX(-11deg); filter:blur(2px); }
+      78%  { transform:translateX(-.6vw) skewX(3deg);  filter:blur(0); }
+      100% { opacity:1; transform:translateX(0) skewX(0deg); }
+    }
+    /* click/tap: the word zooms off to the RIGHT, teleports off-screen
+       left while invisible, then races back in like on load */
+    .intro h1 .word.zoom { animation:wordZoom .95s ease-in both; }
+    @keyframes wordZoom {
+      0%   { opacity:1; transform:translateX(0) skewX(0deg); filter:blur(0); }
+      42%  { opacity:1; transform:translateX(80vw) skewX(22deg); filter:blur(10px); }
+      48%  { opacity:0; transform:translateX(90vw) skewX(24deg); filter:blur(14px); }
+      49%  { opacity:0; transform:translateX(-80vw) skewX(-24deg); filter:blur(14px); }
+      70%  { opacity:1; transform:translateX(1.4vw) skewX(-10deg); filter:blur(2px); }
+      86%  { transform:translateX(-.5vw) skewX(3deg); filter:blur(0); }
+      100% { opacity:1; transform:translateX(0) skewX(0deg); }
+    }
+    .intro h1 span { color:var(--accent); display:inline-block; transition:filter .3s;
+      /* black glow so the green dot stays crisp against busy photos */
+      text-shadow:0 0 14px rgba(0,0,0,.9); }
+    /* the accent dot flickers on like a headlight, then keeps a slow
+       idle blink like a running light */
+    .intro h1 span.rev { animation:dotOn .8s steps(1,end) 1.35s, headlight 5s ease-in-out 3.6s infinite; }
+    @keyframes dotOn { 0%{opacity:0} 12%{opacity:1} 26%{opacity:.15} 40%{opacity:1} 55%{opacity:.3} 70%,100%{opacity:1} }
+    @keyframes headlight { 0%,92%,100%{opacity:1} 94%,98%{opacity:.35} }
+    /* rev limiter: hold the hover ~1s and the dot starts flashing RED,
+       hard on/off like a dash warning light hitting the rev ceiling */
+    .intro h1:hover span.rev, .intro h1.pressed span.rev { animation:dotOn .8s steps(1,end) 1.35s, headlight 5s ease-in-out 3.6s infinite,
+      revLimit .12s steps(1,end) .5s infinite; }
+    @keyframes revLimit {
+      0%,49%   { color:#000;          text-shadow:0 0 14px rgba(0,0,0,.9); }
+      50%,100% { color:#ff4d4d;       text-shadow:0 0 16px rgba(255,77,77,.9); }
+    }
+    /* brake dust: a small cloud puffs out from under the dot right as
+       the word stops racing — particles burst backward and upward,
+       then fade */
+    .intro h1 span { position:relative; }
+    .brake-dust { position:absolute; bottom:0; left:50%; width:0; height:0; pointer-events:none; }
+    .brake-dust i { position:absolute; bottom:0; left:0; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,0) 70%);
+      filter:blur(3px); opacity:0; }
+    .brake-dust.on i { animation:dustPuff .8s ease-out both; animation-delay:var(--d, 0s); }
+    @keyframes dustPuff {
+      0%   { opacity:0;  transform:translate(0,0) scale(.4); }
+      15%  { opacity:.8; }
+      100% { opacity:0;  transform:translate(var(--dx), var(--dy)) scale(2.6); }
+    }
+    /* hover (or touch-press, via .pressed): the word crouches like it's
+       about to launch — leans forward (skew + a slight rightward lunge),
+       then vibrates like an idling engine on top of the crouch.
+       (.zoom wins while the whoosh plays — same specificity, later.) */
+    .intro h1 .word { transition:transform .3s cubic-bezier(.3,.8,.4,1); }
+    .intro h1:hover .word, .intro h1.pressed .word { animation:engineCrouch .32s cubic-bezier(.3,.9,.4,1) both, engineIdle .09s linear .32s infinite; }
+    .intro h1:hover .word.zoom, .intro h1.pressed .word.zoom { animation:wordZoom .95s ease-in both; }
+    /* the crouch: lean into the wind, squat a hair, nose toward the right */
+    @keyframes engineCrouch {
+      0%   { transform:translateX(0) skewX(0deg) translateY(0); }
+      60%  { transform:translateX(2px) skewX(-7deg) translateY(1px); }
+      100% { transform:translateX(1.5px) skewX(-5deg) translateY(1px); }
+    }
+    @keyframes engineIdle {
+      0%   { transform:translateX(1.5px) skewX(-5deg) translateY(1px) translate(.6px, -.4px) rotate(.06deg); }
+      25%  { transform:translateX(1.5px) skewX(-5deg) translateY(1px) translate(-.5px, .5px) rotate(-.06deg); }
+      50%  { transform:translateX(1.5px) skewX(-5deg) translateY(1px) translate(.4px, .6px) rotate(.05deg); }
+      75%  { transform:translateX(1.5px) skewX(-5deg) translateY(1px) translate(-.6px, -.3px) rotate(-.05deg); }
+      100% { transform:translateX(1.5px) skewX(-5deg) translateY(1px) translate(.6px, -.4px) rotate(.06deg); }
+    }
+    /* only the dot turns green on hover/press — NOT every span inside the
+       word (the exhaust cloud is a span too, and would recolor the whole word) */
+    .intro h1:hover span.rev, .intro h1.pressed span.rev { color:var(--accent); }
+    /* exhaust: while hovering, soft grey puffs roll out of the S to the
+       left and drift back like a pipe pushing gas — staggered delays so
+       the stream never stops */
+    .exhaust { position:absolute; bottom:14%; left:-6px; width:0; height:0; pointer-events:none; }
+    .exhaust i { position:absolute; bottom:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%);
+      filter:blur(4px); opacity:0; }
+    .intro h1:hover .exhaust i, .intro h1.pressed .exhaust i { animation:exhaustPuff 1.4s ease-out infinite; animation-delay:var(--d, 0s); }
+    @keyframes exhaustPuff {
+      0%   { opacity:0;  transform:translate(0,0) scale(.3); }
+      12%  { opacity:.7; }
+      100% { opacity:0;  transform:translate(var(--dx), var(--dy)) scale(2.2); }
+    }
+    .intro p { color:var(--blue); margin-top:10px; font-size:15px; font-weight:700; letter-spacing:.06em;
+      text-shadow:0 1px 5px rgba(0,0,0,1), 0 4px 20px rgba(0,0,0,1), 0 8px 44px rgba(0,0,0,.95); }
+    /* the @handle links to Instagram — green all the time, glow on hover */
+    .ig-link { color:var(--accent); text-decoration:none; border-bottom:1px dotted rgba(122,226,40,.55); transition:color .25s, filter .25s; }
+    .ig-link:hover, .ig-link:focus-visible { filter:drop-shadow(0 0 8px rgba(122,226,40,.6)); outline:none; }
+
+    /* ---- outro ---- */
+    .outro { min-height:80dvh; display:flex; align-items:center; justify-content:center; text-align:center; padding:40px 20px calc(40px + env(safe-area-inset-bottom)); }
+    .outro::after { background:radial-gradient(circle at 50% 45%, rgba(122,226,40,.08), transparent 55%); }
+    .outro h2 { font-size:clamp(30px,9vw,46px); font-weight:800; letter-spacing:-.04em; color:var(--blue); }
+    .outro p { color:#fff; font-size:14px; margin:12px 0 28px; }
+    .follow { display:inline-flex; align-items:center; gap:11px; padding:16px 26px; border-radius:100px; background:var(--accent); color:#06120a; text-decoration:none; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .follow svg { width:18px; height:18px; }
+    .restart { display:block; margin:26px auto 0; background:none; border:0; color:#fff; font-family:"Space Mono",monospace; font-size:11px; letter-spacing:.25em; text-transform:uppercase; cursor:pointer; }
+
+    /* ---- progress rail ---- */
+    .hud { position:fixed; z-index:5; right:10px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px; pointer-events:none; transition:opacity .3s; }
+    .hud i { width:3px; height:14px; border-radius:2px; background:rgba(255,255,255,.22); transition:background .3s, height .3s; }
+    .hud i.on { background:var(--accent); height:22px; }
+
+    /* ---- zoom viewer (lightbox) ---- */
+    .viewer { position:fixed; inset:0; z-index:20; display:none; background:rgba(0,0,0,.96); overflow:hidden; touch-action:none; }
+    .viewer.open { display:block; }
+    .viewer img { position:absolute; top:0; left:0; max-width:none; transform-origin:0 0; user-select:none; -webkit-user-drag:none; will-change:transform; }
+    .viewer .close { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:16px; z-index:2; border:0; background:rgba(255,255,255,.12); color:#fff; width:42px; height:42px; border-radius:50%; font-size:24px; line-height:1; cursor:pointer; }
+    .viewer .hint { position:absolute; bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:rgba(255,255,255,.55); font-family:"Space Mono",monospace; font-size:10px; letter-spacing:.25em; text-transform:uppercase; pointer-events:none; transition:opacity .5s; }
+    .viewer.zoomed .hint { opacity:0; }
+
+    /* ---- focus styles for keyboard users ---- */
+    .slide:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    .follow:focus-visible, .restart:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+
+    @media (prefers-reduced-motion:reduce) {
+      .slide img { animation:none; }
+      .feed { scroll-behavior:auto; }
+      .intro h1 .word, .intro h1 .word.zoom, .intro h1 span.rev { animation:none; }
+      .intro h1 .word { transition:none; }
+      .exhaust i { animation:none !important; }
+      .synth-streaks i { animation:none; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="ig-link" href="https://www.instagram.com/shiwadeblaere/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-    </header>
+  <button class="home-btn hidden" id="homeBtn" type="button" aria-label="Back to the top" title="Back to the top">↑</button>
+  <div class="hud" id="hud" aria-hidden="true"></div>
 
-    <main>
-      <section class="hero" aria-label="Profile">
+  <div class="overview" id="overview" role="dialog" aria-modal="true" aria-label="Overview of all photos">
+    <div class="overview-inner">
+      <button class="close-overview" type="button" aria-label="Close overview">×</button>
+      <h2>The whole ride<span>.</span></h2>
+      <div class="thumb-grid" id="thumbGrid"></div>
+    </div>
+  </div>
+
+  <main class="feed" id="feed">
+    <section class="slide intro">
+      <div class="intro-bg" id="introBg" aria-hidden="true"><div class="synth" id="synth"></div><div class="intro-grid" id="introGrid"></div></div>
+      <div class="inner">
         <h1>Shiwa<span>.</span></h1>
-        <p class="handle">@shiwadeblaere</p>
+        <p><a class="ig-link" href="https://www.instagram.com/shiwadeblaere/" target="_blank" rel="noopener noreferrer">@shiwadeblaere</a> — <strong>a ZX4RR journey</strong></p>
+      </div>
+    </section>
+
+    <section class="slide" tabindex="0" role="button" data-caption="Two wheels, one passion">
+      <img src="images/two-wheels-one-passion.webp" alt="Row of motorcycles parked along a hedge, green Kawasaki among them">
+      <div class="meta"><div class="title">Two wheels, one passion</div><div class="sub">that's the whole story</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Parked in the park">
+      <img src="images/parked-in-the-park.webp" alt="Side view of the green and white Kawasaki ZX-4RR on paving stones near grass">
+      <div class="meta"><div class="title">Parked in the park</div><div class="sub">letting the lime green shine</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="A closer look">
+      <img src="images/a-closer-look.webp" alt="Close view of parked motorcycles including the green Kawasaki ZX-4RR among the row">
+      <div class="meta"><div class="title">A closer look</div><div class="sub">details worth stopping for</div></div>
+    </section>
+    <section class="slide" tabindex="0" role="button" data-caption="Whatsapp image 2026 12 30 at 19.48.13">
+      <img src="images/whatsapp-image-2026-12-30-at-19.48.13.jpeg" alt="">
+      <div class="meta"><div class="title">Whatsapp image 2026 12 30 at 19.48.13</div><div class="sub"></div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Golden hour lineup">
+      <img src="images/golden-hour-lineup.webp" alt="Three motorcycles parked in a row under a golden-hour sky in a field">
+      <div class="meta"><div class="title">Golden hour lineup</div><div class="sub">three bikes, one sky</div></div>
+    </section>
+    <section class="slide" tabindex="0" role="button" data-caption="Whatsapp image 2026 12 30 at 19.45.50">
+      <img src="images/whatsapp-image-2026-12-30-at-19.45.50.jpeg" alt="">
+      <div class="meta"><div class="title">Whatsapp image 2026 12 30 at 19.45.50</div><div class="sub"></div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Night pit stop">
+      <img src="images/night-pit-stop.webp" alt="Rider's point of view at a gas station at night with phone navigation and other riders around">
+      <div class="meta"><div class="title">Night pit stop</div><div class="sub">fuel, phones and the crew</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Tower detour">
+      <img src="images/tower-pov.webp" alt="Rider's view over the ZX-4RR tank with a tower landmark in the background">
+      <div class="meta"><div class="title">Tower detour</div><div class="sub">not Paris, but the view still counts</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="The green machine">
+      <img src="images/the-green-machine.webp" alt="Front three-quarter view of the green and white Kawasaki ZX-4RR against a grey brick wall">
+      <div class="meta"><div class="title">The green machine</div><div class="sub">lime green against grey brick</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Quiet streets">
+      <img src="images/quiet-streets.webp" alt="Two sportbikes parked side by side on cobblestones at night under streetlights">
+      <div class="meta"><div class="title">Quiet streets</div><div class="sub">cobblestones and streetlight glow</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Fresh from the wash">
+      <img src="images/fresh-from-the-wash.webp" alt="Three motorcycles parked in front of a car wash building with wet fairings">
+      <div class="meta"><div class="title">Fresh from the wash</div><div class="sub">soap still on the fairings</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="The whole crew">
+      <img src="images/the-whole-crew.webp" alt="Five motorcycles parked in a line on a city square with helmets on the seats">
+      <div class="meta"><div class="title">The whole crew</div><div class="sub">five bikes, one square</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="At the waterfront">
+      <img src="images/at-the-waterfront.webp" alt="Close-up of green and grey motorcycles parked by the water with a wind turbine and port cranes behind">
+      <div class="meta"><div class="title">At the waterfront</div><div class="sub">salt air and green paint</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="A quiet moment">
+      <img src="images/a-quiet-moment.webp" alt="The Kawasaki ZX-4RR parked at night with gloves resting on the seat">
+      <div class="meta"><div class="title">A quiet moment</div><div class="sub">gloves off, engine cool</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Harbor lights">
+      <img src="images/harbor-lights.webp" alt="Motorcycles parked at a harbor at night with headlights on and lit cranes in the background">
+      <div class="meta"><div class="title">Harbor lights</div><div class="sub">where the cranes stand guard</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="Out in the open">
+      <img src="images/out-in-the-open.webp" alt="Three green Kawasaki motorcycles parked on a country road with fields and a bird in the sky">
+      <div class="meta"><div class="title">Out in the open</div><div class="sub">cows, birds and full tanks</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="City square crew">
+      <img src="images/city-square-crew.webp" alt="Motorcycles lined up on a paved square in a modern residential area">
+      <div class="meta"><div class="title">City square crew</div><div class="sub">parked like a pit row</div></div>
+    </section>
+<section class="slide" tabindex="0" role="button" data-caption="The road ahead">
+      <img src="images/roadside-coffee.webp" alt="A moment paused by the roadside">
+      <div class="meta"><div class="title">The road ahead</div><div class="sub">and there's still so much of it</div></div>
+    </section>
+    <section class="slide" tabindex="0" role="button" data-caption="Whatsapp image 2026 12 30 at 19.46.15">
+      <img src="images/whatsapp-image-2026-12-30-at-19.46.15.jpeg" alt="">
+      <div class="meta"><div class="title">Whatsapp image 2026 12 30 at 19.46.15</div><div class="sub"></div></div>
+    </section>
+
+    <section class="slide outro">
+      <div class="inner">
+        <h2>See you down<br>the road.</h2>
+        <p>New rides, new photos — always posted.</p>
         <a class="follow" href="https://www.instagram.com/shiwadeblaere/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-          Follow on Instagram
+          Follow @shiwadeblaere
         </a>
-      </section>
+        <button class="restart" type="button" id="restart">↺ ride again</button>
+      </div>
+    </section>
+  </main>
 
-      <section class="gallery" aria-label="Photo gallery">
-        <div class="grid">
-      <button class="photo" type="button" data-full="images/photo-01.webp" aria-label="Open photo: Night ride">
-        <img src="images/photo-01.webp" alt="Night ride" loading="lazy">
-        <span class="photo-caption">Night ride</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-02.webp" aria-label="Open photo: After-dark meet-up">
-        <img src="images/photo-02.webp" alt="After-dark meet-up" loading="lazy">
-        <span class="photo-caption">After-dark meet-up</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-03.webp" aria-label="Open photo: The green machine">
-        <img src="images/photo-03.webp" alt="The green machine" loading="lazy">
-        <span class="photo-caption">The green machine</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-04.webp" aria-label="Open photo: A day out">
-        <img src="images/photo-04.webp" alt="A day out" loading="lazy">
-        <span class="photo-caption">A day out</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-05.webp" aria-label="Open photo: Garage days">
-        <img src="images/photo-05.webp" alt="Garage days" loading="lazy">
-        <span class="photo-caption">Garage days</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-06.webp" aria-label="Open photo: Little companion">
-        <img src="images/photo-06.webp" alt="Little companion" loading="lazy">
-        <span class="photo-caption">Little companion</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-07.webp" aria-label="Open photo: City meet-up">
-        <img src="images/photo-07.webp" alt="City meet-up" loading="lazy">
-        <span class="photo-caption">City meet-up</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-08.webp" aria-label="Open photo: Two wheels, one passion">
-        <img src="images/photo-08.webp" alt="Two wheels, one passion" loading="lazy">
-        <span class="photo-caption">Two wheels, one passion</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-09.webp" aria-label="Open photo: Kawasaki details">
-        <img src="images/photo-09.webp" alt="Kawasaki details" loading="lazy">
-        <span class="photo-caption">Kawasaki details</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-10.webp" aria-label="Open photo: Roadside stop">
-        <img src="images/photo-10.webp" alt="Roadside stop" loading="lazy">
-        <span class="photo-caption">Roadside stop</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-11.webp" aria-label="Open photo: Ride together">
-        <img src="images/photo-11.webp" alt="Ride together" loading="lazy">
-        <span class="photo-caption">Ride together</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-12.webp" aria-label="Open photo: At the waterfront">
-        <img src="images/photo-12.webp" alt="At the waterfront" loading="lazy">
-        <span class="photo-caption">At the waterfront</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-13.webp" aria-label="Open photo: A closer look">
-        <img src="images/photo-13.webp" alt="A closer look" loading="lazy">
-        <span class="photo-caption">A closer look</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-14.webp" aria-label="Open photo: Weekend ride">
-        <img src="images/photo-14.webp" alt="Weekend ride" loading="lazy">
-        <span class="photo-caption">Weekend ride</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-15.webp" aria-label="Open photo: Out in the open">
-        <img src="images/photo-15.webp" alt="Out in the open" loading="lazy">
-        <span class="photo-caption">Out in the open</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-16.webp" aria-label="Open photo: Late-night lights">
-        <img src="images/photo-16.webp" alt="Late-night lights" loading="lazy">
-        <span class="photo-caption">Late-night lights</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-17.webp" aria-label="Open photo: A quiet moment">
-        <img src="images/photo-17.webp" alt="A quiet moment" loading="lazy">
-        <span class="photo-caption">A quiet moment</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-18.webp" aria-label="Open photo: The road ahead">
-        <img src="images/photo-18.webp" alt="The road ahead" loading="lazy">
-        <span class="photo-caption">The road ahead</span>
-      </button>
-      <button class="photo" type="button" data-full="images/photo-19.webp" aria-label="Open photo: Good company">
-        <img src="images/photo-19.webp" alt="Good company" loading="lazy">
-        <span class="photo-caption">Good company</span>
-      </button>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <span>© <span id="year"></span> Shiwa.</span>
-      <a href="https://www.instagram.com/shiwadeblaere/" target="_blank" rel="noopener noreferrer">@shiwadeblaere ↗</a>
-    </footer>
-  </div>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded photo">
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Zoomed photo">
     <button class="close" type="button" aria-label="Close photo">×</button>
-    <img src="" alt="">
+    <img src="" alt="" draggable="false">
+    <span class="hint" id="hint">pinch to zoom · drag to move · double-tap to close</span>
   </div>
+
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    const box = document.getElementById('lightbox');
-    const expanded = box.querySelector('img');
-    document.querySelectorAll('.photo').forEach((button) => {
-      button.addEventListener('click', () => {
-        expanded.src = button.dataset.full;
-        expanded.alt = button.querySelector('img').alt;
-        box.classList.add('open');
-        document.body.style.overflow = 'hidden';
+    const feed = document.getElementById('feed');
+    const slides = [...document.querySelectorAll('.slide')];
+    const photoSlides = slides.filter(s => s.dataset.caption);
+    const hud = document.getElementById('hud');
+    const homeBtn = document.getElementById('homeBtn');
+    let wheelLock = 0, wheelTarget = null;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* build progress rail */
+    photoSlides.forEach(() => hud.appendChild(document.createElement('i')));
+    const dots = [...hud.children];
+
+    function onSlide() {
+      const mid = feed.scrollTop + feed.clientHeight / 2;
+      let idx = slides.findIndex(s => s.offsetTop <= mid && mid < s.offsetTop + s.offsetHeight);
+      if (idx < 0) idx = 0;
+      const slide = slides[idx];
+      const isPhoto = !!slide.dataset.caption;
+      hud.style.opacity = isPhoto ? '1' : '0';
+      /* the "back to top" button only appears once you've left the intro */
+      homeBtn.classList.toggle('hidden', idx === 0 || feed.scrollTop < feed.clientHeight * .4);
+      if (isPhoto) {
+        const n = photoSlides.indexOf(slide) + 1;
+        dots.forEach((d, i) => d.classList.toggle('on', i < n));
+        /* subtle haptic tick as a photo becomes dominant */
+        if (navigator.vibrate && slide._ticked !== true) { slide._ticked = true; navigator.vibrate(8); }
+        slides.forEach((s, i) => { if (i !== idx) s._ticked = false; });
+      }
+      /* "on top" effect: the slide at the screen center stays completely
+         untouched and is lifted above the stack; every other photo gets a
+         shadow that falls AWAY from the focused image */
+      const viewerOpen = document.getElementById('viewer').classList.contains('open');
+      const focused = slides[idx];
+      slides.forEach((s, i) => {
+        const isPhotoSlide = !!s.dataset.caption;
+        if (viewerOpen || !isPhotoSlide) { s.classList.remove('dim', 'focus'); s.style.removeProperty('--shade'); return; }
+        if (i === idx) { s.classList.add('focus'); s.classList.remove('dim'); s.style.removeProperty('--shade'); return; }
+        s.classList.remove('focus');
+        s.classList.add('dim');
+        /* is this slide above or below the focused one? */
+        const above = s.offsetTop + s.offsetHeight / 2 < focused.offsetTop + focused.offsetHeight / 2;
+        /* shadow sits on the edge facing the main photo, fading outward */
+        s.style.setProperty('--shade', above
+          ? 'linear-gradient(rgba(0,0,0,.92) 0%, rgba(0,0,0,.45) 14%, transparent 34%)'
+          : 'linear-gradient(transparent 66%, rgba(0,0,0,.45) 86%, rgba(0,0,0,.92) 100%)');
+      });
+    }
+    let raf = null;
+    feed.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { onSlide(); raf = null; });
+    }, { passive: true });
+    onSlide();
+
+    /* restart */
+    document.getElementById('restart').addEventListener('click', () => {
+      /* clear the wheel-glide state, or the next scroll would jump back to
+         the old (bottom) target */
+      wheelTarget = null;
+      wheelLock = 0;
+      feed.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      /* once we're back at the top, play the title's ride-off animation —
+         wait for the smooth scroll to land, then zoom the word */
+      const onTop = () => {
+        if (feed.scrollTop <= 2) {
+          feed.removeEventListener('scroll', onTop);
+          if (window.__shiwaTitleZoom) window.__shiwaTitleZoom();
+        }
+      };
+      if (!reduceMotion) feed.addEventListener('scroll', onTop, { passive: true });
+      else if (window.__shiwaTitleZoom) window.__shiwaTitleZoom();
+    });
+
+    /* ---- overview: clickable grid of every photo ---- */
+    const overview = document.getElementById('overview');
+    const thumbGrid = document.getElementById('thumbGrid');
+    const thumbs = [];
+    photoSlides.forEach((s, i) => {
+      const img = s.querySelector('img');
+      const btn = document.createElement('button');
+      btn.className = 'thumb';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Jump to photo: ' + img.alt);
+      const t = document.createElement('img');
+      t.src = img.src;
+      t.alt = img.alt;
+      t.loading = 'lazy';
+      btn.appendChild(t);
+      btn.addEventListener('click', () => {
+        closeOverview();
+        goTo(slides.indexOf(s));
+      });
+      thumbGrid.appendChild(btn);
+      thumbs.push(btn);
+    });
+    /* the same grid as a subdued background behind the intro text —
+       every photo gets one tile, images keep their aspect ratio. The grid is
+       scaled up if it can't cover the screen (edges may be cut off).
+       Clicking a tile glides the feed to that photo. */
+    const introBg = document.getElementById('introBg');
+    const introGrid = document.getElementById('introGrid');
+    /* night-race backdrop: green glow + vertical speed streaks in the
+       livery's three colors racing upward */
+    const synth = document.getElementById('synth');
+    buildSynth();
+    function buildSynth() {
+      synth.innerHTML = '';
+      const glow = document.createElement('div');
+      glow.className = 'synth-glow';
+      synth.appendChild(glow);
+      /* streaks: lime / white / Kawasaki blue, varied speed + position */
+      const streaks = document.createElement('div');
+      streaks.className = 'synth-streaks';
+      const colors = ['rgba(122,226,40,.55)', 'rgba(244,246,244,.45)', 'rgba(47,111,214,.6)'];
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('i');
+        s.style.left = (2 + Math.random() * 96).toFixed(1) + '%';
+        s.style.setProperty('--c', colors[i % 3]);
+        s.style.setProperty('--t', (.9 + Math.random() * 1.4).toFixed(2) + 's');
+        s.style.setProperty('--d', (-Math.random() * 3).toFixed(2) + 's');
+        s.style.setProperty('--o', (.3 + Math.random() * .45).toFixed(2));
+        s.style.width = (1.5 + Math.random() * 1.5).toFixed(1) + 'px';
+        streaks.appendChild(s);
+      }
+      synth.appendChild(streaks);
+    }
+    photoSlides.forEach((s) => {
+      const img = s.querySelector('img');
+      const t = document.createElement('img');
+      t.src = img.src;
+      t.alt = img.alt;
+      t.loading = 'lazy';
+      t.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goTo(slides.indexOf(s));
+      });
+      introGrid.appendChild(t);
+    });
+    /* scale/fit the grid so it FILLS as much of the screen as possible while
+       keeping every image visible: pick the fewest columns whose grid fits
+       the screen height, then add columns (same height, wider grid) until
+       the grid covers the screen width — tiles grow, nothing gets cropped */
+    function fitIntroGrid() {
+      if (!tilesReady) return; // every tile must have its real size first
+      introGrid.style.transform = '';
+      const needH = introBg.clientHeight;
+      const needW = introBg.clientWidth;
+      /* column cap: never let tiles get narrower than ~120px */
+      const maxC = Math.max(2, Math.floor(needW / 120));
+      let chosen = null, chosenH = 0;
+      for (let c = 2; c <= maxC; c++) {
+        introGrid.style.columns = c;
+        const h = introGrid.scrollHeight;
+        if (h <= needH) { chosen = c; chosenH = h; break; }   /* fewest columns that fit */
+      }
+      if (chosen !== null) {
+        /* a masonry grid's height stays ~constant as columns are added, so
+           grow UP in column count to cover the width — the old transform
+           scale grew from the top-center and cropped the side photos */
+        let c = chosen;
+        while (c < maxC) {
+          introGrid.style.columns = c + 1;
+          if (introGrid.offsetWidth >= needW || introGrid.scrollHeight > needH * 1.02) break;
+          c++;
+        }
+        introGrid.style.columns = c;
+        /* last resort: if the grid is still shorter than the screen, a mild
+           scale-up (width-checked) fills the bottom without side cropping */
+        const h = introGrid.scrollHeight;
+        if (h < needH * .98) {
+          const grow = Math.min(needH / h, 1.6);
+          const w = introGrid.offsetWidth * grow;
+          if (w <= needW * 1.001) {
+            introGrid.style.transformOrigin = 'top center';
+            introGrid.style.transform = `scale(${grow.toFixed(3)})`;
+          }
+        }
+        return;
+      }
+      /* still doesn't fit even at max columns: shrink to FIT (not cover),
+         so every photo stays visible — the grid gets soft margins on the
+         sides instead of whole photos being cropped off-screen */
+      introGrid.style.columns = maxC;
+      const gridH = introGrid.scrollHeight, gridW = introGrid.offsetWidth;
+      const scale = Math.min(needW / gridW, needH / gridH, 1);
+      introGrid.style.transformOrigin = 'top center';
+      if (scale < .99) introGrid.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+    let introFitRaf = null;
+    const scheduleFit = () => {
+      if (introFitRaf) cancelAnimationFrame(introFitRaf);
+      introFitRaf = requestAnimationFrame(fitIntroGrid);
+    };
+    addEventListener('resize', scheduleFit);
+    /* refit on orientation change too — clientHeight/Width settle a beat
+       late there, and a stale fit is what cropped photos on mobile */
+    addEventListener('orientationchange', () => setTimeout(scheduleFit, 250));
+    /* Preload every tile BEFORE the first fit: tiles are lazy, and an
+       unloaded lazy image reserves ~0px, so the fit math saw a short grid,
+       picked too few columns and then scaled the grid up to cover — which
+       cropped whole photos off-screen (the "missing images on mobile" bug).
+       Once all tiles report a real size, fit once. */
+    const introImgs = [...introGrid.children];
+    let tilesReady = false, readyCount = 0;
+    const tileDone = () => { if (++readyCount === introImgs.length) { tilesReady = true; scheduleFit(); } };
+    introImgs.forEach((img) => {
+      if (img.complete && img.naturalWidth) tileDone();
+      else { img.loading = 'eager'; img.addEventListener('load', tileDone); img.addEventListener('error', tileDone); }
+    });
+    scheduleFit();
+    function openOverview() {
+      /* highlight the photo you're currently on */
+      const current = slides[currentIdx()];
+      thumbs.forEach((t, i) => t.classList.toggle('current', photoSlides[i] === current));
+      overview.classList.add('open');
+      feed.style.overflow = 'hidden';
+      hud.style.opacity = '0';
+      homeBtn.classList.add('hidden');
+    }
+    function closeOverview() {
+      overview.classList.remove('open');
+      feed.style.overflow = '';
+      onSlide();
+    }
+    /* the top-left button glides back to the intro screen */
+    homeBtn.addEventListener('click', () => {
+      feed.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    overview.querySelector('.close-overview').addEventListener('click', closeOverview);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overview.classList.contains('open')) closeOverview();
+    });
+
+    /* reveal captions as their photo scrolls into view */
+    if (!reduceMotion) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const meta = en.target.querySelector('.meta');
+          if (meta) meta.style.opacity = en.isIntersecting ? '1' : '0';
+        });
+      }, { threshold: .25 });
+      photoSlides.forEach((s) => {
+        const meta = s.querySelector('.meta');
+        meta.style.transition = 'opacity .5s ease';
+        meta.style.opacity = '0';
+        io.observe(s);
+      });
+    }
+
+    /* ---- fit rule: whenever a photo is the current one, the ENTIRE picture
+           must be visible on screen ----
+       wide/short photos already show in full at screen width; photos too tall
+       for the screen are shrunk to fit (contain) with a blurred echo behind */
+    function fitTallSlides() {
+      photoSlides.forEach((s) => {
+        const img = s.querySelector('img');
+        if (!img.naturalWidth) return;
+        /* height this photo would have at full screen width */
+        const fullH = innerWidth * (img.naturalHeight / img.naturalWidth);
+        const tall = fullH > feed.clientHeight;
+        s.classList.toggle('tall', tall);
+        if (tall) s.style.setProperty('--bg-img', `url("${img.src}")`);
+        else s.style.removeProperty('--bg-img');
+        s.style.height = tall ? '100dvh' : '';
+      });
+    }
+    let fitRaf = null;
+    addEventListener('resize', () => {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(fitTallSlides);
+    });
+    /* run once every image has loaded */
+    let loaded = 0;
+    const allImgs = [...document.querySelectorAll('.slide img')];
+    const whenReady = () => { if (++loaded === allImgs.length) fitTallSlides(); };
+    allImgs.forEach((img) => {
+      if (img.complete) whenReady();
+      else { img.addEventListener('load', whenReady); img.addEventListener('error', whenReady); }
+    });
+
+    /* desktop hint text */
+    if (matchMedia('(pointer:fine)').matches) {
+      document.getElementById('hint').textContent = 'scroll wheel to zoom · drag to move · double-click or esc to close';
+    }
+
+    /* ---- zoom viewer: open a photo → pan + zoom ---- */
+    const viewer = document.getElementById('viewer');
+    const vImg = viewer.querySelector('img');
+    const MIN = 1, MAX = 5;
+    let scale = 1, tx = 0, ty = 0;      // current transform
+    let baseW = 0, baseH = 0;          // fitted size in the viewer
+    let natW = 0, natH = 0;            // natural image size
+
+    function apply(animate) {
+      vImg.style.transition = animate ? 'transform .25s ease' : 'none';
+      vImg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      viewer.classList.toggle('zoomed', scale > MIN + .01);
+    }
+    function clamp() {
+      /* keep the image from being dragged completely off-screen */
+      const w = baseW * scale, h = baseH * scale;
+      const vw = innerWidth, vh = innerHeight;
+      const minX = Math.min(0, vw - w), maxX = Math.max(0, vw - w);
+      const minY = Math.min(0, vh - h), maxY = Math.max(0, vh - h);
+      tx = Math.min(maxX, Math.max(minX, tx));
+      ty = Math.min(maxY, Math.max(minY, ty));
+    }
+    function fit() {
+      /* read the natural size of the loaded image */
+      natW = vImg.naturalWidth; natH = vImg.naturalHeight;
+      if (!natW || !natH) return;
+      /* fit the image inside the screen, centered */
+      const s = Math.min(innerWidth / natW, innerHeight / natH);
+      baseW = natW * s; baseH = natH * s;
+      vImg.style.width = baseW + 'px';
+      vImg.style.height = baseH + 'px';
+      tx = (innerWidth - baseW) / 2;
+      ty = (innerHeight - baseH) / 2;
+      scale = 1;
+      apply(false);
+    }
+    function openViewer(src, alt) {
+      vImg.src = src; vImg.alt = alt;
+      viewer.classList.add('open');
+      document.body.classList.add('viewer-open');
+      feed.style.overflow = 'hidden';
+      hud.style.opacity = '0';
+    }
+    function closeViewer() {
+      viewer.classList.remove('open', 'zoomed');
+      document.body.classList.remove('viewer-open');
+      vImg.src = '';
+      feed.style.overflow = '';
+      onSlide();
+    }
+    vImg.addEventListener('load', fit);
+
+    /* zoom around a point (cx, cy in viewport coords) */
+    function zoomAt(factor, cx, cy, animate) {
+      const newScale = Math.min(MAX, Math.max(MIN, scale * factor));
+      const k = newScale / scale;
+      tx = cx - (cx - tx) * k;
+      ty = cy - (cy - ty) * k;
+      scale = newScale;
+      if (scale === MIN) { tx = (innerWidth - baseW) / 2; ty = (innerHeight - baseH) / 2; }
+      clamp();
+      apply(animate);
+    }
+
+    /* pinch + drag with pointer events */
+    const pointers = new Map();
+    let lastDist = 0, lastMid = null, moved = 0;
+    viewer.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.close')) return;
+      e.preventDefault(); /* stop the browser's native image-drag from hijacking the gesture */
+      viewer.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = 0;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        lastDist = Math.hypot(a.x - b.x, a.y - b.y);
+        lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+    });
+    viewer.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      const prev = pointers.get(e.pointerId);
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (pointers.size === 1 && scale > MIN) {
+        tx += dx; ty += dy; clamp(); apply(false);
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (lastDist > 0) zoomAt(dist / lastDist, mid.x, mid.y, false);
+        lastDist = dist; lastMid = mid;
+      }
+    });
+    function endPointer(e) {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) lastDist = 0;
+      /* touch: double-tap closes the viewer, single-tap waits to see if another tap follows */
+      const isTouch = e.pointerType === 'touch';
+      if (e.type === 'pointerup' && isTouch && moved < 8 && !e.target.closest('.close')) {
+        const now = Date.now();
+        if (now - (viewer._lastTap || 0) < 320) {
+          viewer._lastTap = 0;
+          clearTimeout(viewer._tapTimer);
+          closeViewer();
+        } else {
+          viewer._lastTap = now;
+          clearTimeout(viewer._tapTimer);
+          /* lone tap while zoomed out also closes */
+          if (scale <= MIN + .01) {
+            viewer._tapTimer = setTimeout(() => { if (viewer._lastTap === now && viewer.classList.contains('open')) closeViewer(); }, 330);
+          }
+        }
+      }
+    }
+    viewer.addEventListener('pointerup', endPointer);
+    viewer.addEventListener('pointercancel', endPointer);
+
+    /* double-click closes the viewer (desktop) */
+    viewer.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.close')) return;
+      closeViewer();
+    });
+
+    viewer.querySelector('.close').addEventListener('click', closeViewer);
+    document.addEventListener('keydown', (e) => {
+      if (!viewer.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeViewer(); return; }
+      /* keyboard pan + zoom inside the viewer */
+      const step = 60;
+      if (e.key === 'ArrowLeft')  { tx += step; clamp(); apply(false); }
+      if (e.key === 'ArrowRight') { tx -= step; clamp(); apply(false); }
+      if (e.key === 'ArrowUp')    { ty += step; clamp(); apply(false); }
+      if (e.key === 'ArrowDown')  { ty -= step; clamp(); apply(false); }
+      if (e.key === '+' || e.key === '=') zoomAt(1.3, innerWidth / 2, innerHeight / 2, true);
+      if (e.key === '-') zoomAt(1 / 1.3, innerWidth / 2, innerHeight / 2, true);
+      if (e.key === '0') zoomAt(MIN / scale, innerWidth / 2, innerHeight / 2, true);
+    });
+
+    /* mouse wheel zooms inside the viewer */
+    viewer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      zoomAt(factor, e.clientX, e.clientY, false);
+    }, { passive: false });
+
+    /* mouse wheel in the feed: glide through photos (native scrolling fights
+       with the big snap padding on desktop, so we drive it ourselves) */
+    function snapTopOf(el) {
+      /* where scrollTop should land: every photo slide centers vertically */
+      return Math.max(0, el.offsetTop + el.offsetHeight / 2 - feed.clientHeight / 2);
+    }
+    feed.addEventListener('wheel', (e) => {
+      if (viewer.classList.contains('open')) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (Math.abs(e.deltaY) < 4) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      /* if a glide is already running, retarget from its endpoint */
+      const base = wheelTarget !== null ? wheelTarget : feed.scrollTop;
+      let target;
+      if (dir > 0) {
+        target = slides.map(snapTopOf).find(t => t > base + 4);
+        if (target === undefined) target = snapTopOf(slides[slides.length - 1]);
+      } else {
+        const list = slides.map(snapTopOf).filter(t => t < base - 4);
+        target = list.length ? list[list.length - 1] : 0;
+      }
+      wheelTarget = target;
+      if (now < wheelLock) return; /* keep retargeting but throttle the animation */
+      wheelLock = now + 500;
+      feed.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+      setTimeout(() => { if (Math.abs(feed.scrollTop - wheelTarget) < 4) wheelTarget = null; }, 600);
+    }, { passive: false });
+
+    /* ---- keyboard navigation through the feed ---- */
+    function currentIdx() {
+      const mid = feed.scrollTop + feed.clientHeight / 2;
+      let idx = slides.findIndex(s => s.offsetTop <= mid && mid < s.offsetTop + s.offsetHeight);
+      return idx < 0 ? 0 : idx;
+    }
+    function goTo(idx) {
+      idx = Math.min(slides.length - 1, Math.max(0, idx));
+      /* center the slide vertically, same as snap and wheel navigation */
+      const el = slides[idx];
+      const target = Math.max(0, el.offsetTop + el.offsetHeight / 2 - feed.clientHeight / 2);
+      feed.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (viewer.classList.contains('open')) return; /* viewer keys handled above */
+      const idx = currentIdx();
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goTo(idx + 1); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(idx - 1); }
+      if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+      if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+    });
+
+    /* double-tapping a photo in the feed opens the viewer */
+    let lastPhotoTap = 0, lastPhoto = null;
+    photoSlides.forEach((s) => {
+      s.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'touch') return;
+        if (e.target.closest('a,button')) return;
+        const now = Date.now();
+        if (now - lastPhotoTap < 320 && lastPhoto === s) {
+          const img = s.querySelector('img');
+          openViewer(img.src, img.alt);
+          lastPhotoTap = 0;
+        } else {
+          lastPhotoTap = now;
+          lastPhoto = s;
+        }
+      });
+      /* desktop: double-click opens the viewer */
+      s.addEventListener('dblclick', (e) => {
+        if (e.target.closest('a,button')) return;
+        const img = s.querySelector('img');
+        openViewer(img.src, img.alt);
+      });
+      /* keyboard: Enter opens the focused photo */
+      s.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const img = s.querySelector('img');
+        openViewer(img.src, img.alt);
       });
     });
-    function closeBox() {
-      box.classList.remove('open');
-      expanded.src = '';
-      document.body.style.overflow = '';
+
+    /* ---- intro title: the whole word races in on load (one unit) ---- */
+    const titleH1 = document.querySelector('.intro h1');
+    if (titleH1) {
+      const word = document.createElement('span');
+      word.className = 'word race'; // .race = the load-in animation, kept off after it plays
+      word.textContent = titleH1.textContent.replace(/\.$/, ''); // the whole word races in as one unit
+      /* pull the trailing "." out into its own span so it can flicker */
+      const dot = document.createElement('span');
+      dot.textContent = '.';
+      if (!reduceMotion) dot.classList.add('rev');
+      word.append(dot);
+      titleH1.replaceChildren(word);
+      /* drop .race once the load-in has played (1.05s + .15s delay): while
+         the class sits on the word, moving the cursor off changes the
+         computed animation back to wordRace and the browser RESTARTS it —
+         the word would race in from the left on every hover-out */
+      if (!reduceMotion) setTimeout(() => word.classList.remove('race'), 1300);
+      /* exhaust: a stream of soft grey puffs sits at the S and drifts
+         left+upward — visible only while hovering (CSS animation) */
+      const ex = document.createElement('span');
+      ex.className = 'exhaust';
+      ex.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 7; i++) {
+        const p = document.createElement('i');
+        p.style.setProperty('--dx', (-(30 + Math.random() * 70)).toFixed(0) + 'px'); // drift left
+        p.style.setProperty('--dy', (-(6 + Math.random() * 30)).toFixed(0) + 'px');  // rise a bit
+        p.style.setProperty('--d', (i * .2 + Math.random() * .1).toFixed(2) + 's');   // staggered stream
+        p.style.width = p.style.height = (18 + Math.random() * 18).toFixed(0) + 'px';
+        p.style.margin = (-parseFloat(p.style.width) / 2) + 'px 0 0 ' + (-parseFloat(p.style.width) / 2) + 'px';
+        ex.appendChild(p);
+      }
+      /* tuck it at the left edge of the S (first letter) */
+      word.style.position = 'relative';
+      word.insertBefore(ex, word.firstChild);
+      /* brake dust puffs out right when the word brakes to a stop,
+         right where the dot sits (the race keyframe hits its brake
+         point at ~55% of 1.05s ≈ 570ms, plus the .15s animation delay) */
+      if (!reduceMotion) {
+        const dust = document.createElement('span');
+        dust.className = 'brake-dust';
+        dust.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 12; i++) {
+          const p = document.createElement('i');
+          const dir = i < 7 ? -1 : 1; // most of the cloud sprays backward
+          p.style.setProperty('--dx', (dir * (25 + Math.random() * 90)).toFixed(0) + 'px');
+          p.style.setProperty('--dy', (-(10 + Math.random() * 55)).toFixed(0) + 'px');
+          p.style.setProperty('--d', (Math.random() * .15).toFixed(2) + 's');
+          p.style.width = p.style.height = (22 + Math.random() * 22).toFixed(0) + 'px';
+          p.style.margin = (-parseFloat(p.style.width) / 2) + 'px 0 0 ' + (-parseFloat(p.style.width) / 2) + 'px';
+          dust.appendChild(p);
+        }
+        dot.appendChild(dust);
+        setTimeout(() => dust.classList.add('on'), 700);
+      }
+      /* the word zooms off to the right and comes back from the left —
+         dust puffs when it lands, headlight flickers back on. Used by the
+         title click AND by "ride again" when the visitor returns to the top */
+      let zooming = false;
+      function titleZoom() {
+        if (reduceMotion || zooming) return;
+        zooming = true;
+        word.classList.remove('zoom');
+        void word.offsetWidth; // restart the animation
+        word.classList.add('zoom');
+        // the word lands at ~70% of .95s ≈ 665ms — puff dust then
+        const d = dot.querySelector('.brake-dust');
+        if (d) {
+          d.classList.remove('on');
+          void d.offsetWidth;
+          setTimeout(() => d.classList.add('on'), 620);
+        }
+        // flicker the headlight back on once the word is back
+        dot.classList.remove('rev');
+        void dot.offsetWidth;
+        setTimeout(() => dot.classList.add('rev'), 660);
+        // release the guard AND drop the .zoom class so the hover
+        // vibration works again — safe now that the load-in lives on
+        // its own .race class instead of the base .word rule
+        setTimeout(() => { zooming = false; word.classList.remove('zoom', 'race'); }, 1000);
+      }
+      titleH1.addEventListener('click', titleZoom);
+      /* touch: pressing the title makes it rumble like the desktop hover
+         (.pressed mirrors every :hover rule); lifting the finger or
+         swiping away releases it and fires the ride-off. A plain tap
+         (press + release without moving) still zooms via the click event. */
+      const isTouch = matchMedia('(hover:none)').matches || 'ontouchstart' in window;
+      if (isTouch) {
+        let pressing = false, startXY = null;
+        titleH1.addEventListener('touchstart', (e) => {
+          pressing = true;
+          startXY = e.touches[0] ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+          titleH1.classList.add('pressed');
+        }, { passive: true });
+        const release = (e) => {
+          if (!pressing) return;
+          pressing = false;
+          titleH1.classList.remove('pressed');
+          /* a plain tap (or tiny move) rides off via the click event that
+             follows; a real drag away (>60px) fires no click on touch, so
+             trigger the ride-off here instead */
+          const t = e.changedTouches && e.changedTouches[0];
+          if (t && startXY) {
+            const moved = Math.hypot(t.clientX - startXY[0], t.clientY - startXY[1]);
+            if (moved > 60) titleZoom();
+          }
+        };
+        titleH1.addEventListener('touchend', release, { passive: true });
+        titleH1.addEventListener('touchcancel', release, { passive: true });
+      }
+      /* "ride again": once the smooth scroll back to the top has landed,
+         play the same ride-off animation the title click uses */
+      window.__shiwaTitleZoom = titleZoom;
     }
-    box.querySelector('.close').addEventListener('click', closeBox);
-    box.addEventListener('click', (event) => { if (event.target === box) closeBox(); });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeBox(); });
   </script>
 </body>
 </html>
